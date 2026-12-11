@@ -1,0 +1,101 @@
+services:
+  mysql:
+    image: mysql:8.0
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-anfu_crm}
+      MYSQL_USER: ${MYSQL_USER:-anfu}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+      TZ: Asia/Shanghai
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-p${MYSQL_ROOT_PASSWORD}"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: redis-server --appendonly yes
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  minio:
+    image: minio/minio:latest
+    restart: unless-stopped
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
+    volumes:
+      - minio-data:/data
+    ports:
+      - "9001:9001"
+
+  backend:
+    build:
+      context: ../backend
+    restart: unless-stopped
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      DB_URL: jdbc:mysql://mysql:3306/${MYSQL_DATABASE:-anfu_crm}?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+      DB_USERNAME: ${MYSQL_USER:-anfu}
+      DB_PASSWORD: ${MYSQL_PASSWORD}
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      CRM_JWT_SECRET: ${CRM_JWT_SECRET}
+      CRM_ID_CARD_KEY: ${CRM_ID_CARD_KEY}
+      CRM_SEED_ENABLED: ${CRM_SEED_ENABLED:-true}
+      CRM_SEED_ADMIN_PHONE: ${CRM_SEED_ADMIN_PHONE:-admin}
+      CRM_SEED_ADMIN_PASSWORD: ${CRM_SEED_ADMIN_PASSWORD}
+      CRM_WECOM_ENABLED: ${CRM_WECOM_ENABLED:-false}
+      CRM_WECOM_CORP_ID: ${CRM_WECOM_CORP_ID:-}
+      CRM_WECOM_AGENT_ID: ${CRM_WECOM_AGENT_ID:-}
+      CRM_WECOM_SECRET: ${CRM_WECOM_SECRET:-}
+      CRM_WECOM_CONTACT_SECRET: ${CRM_WECOM_CONTACT_SECRET:-}
+      CRM_WECOM_CALLBACK_TOKEN: ${CRM_WECOM_CALLBACK_TOKEN:-}
+      CRM_WECOM_CALLBACK_AES_KEY: ${CRM_WECOM_CALLBACK_AES_KEY:-}
+      CRM_WECOM_DEPARTMENT_ID: ${CRM_WECOM_DEPARTMENT_ID:-1}
+      CRM_WECOM_PUBLIC_BASE_URL: ${CRM_WECOM_PUBLIC_BASE_URL:-https://crm.76779.cn}
+      TZ: Asia/Shanghai
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  mobile:
+    build:
+      context: ../web-mobile
+    restart: unless-stopped
+
+  admin:
+    build:
+      context: ../web-admin
+    restart: unless-stopped
+
+  gateway:
+    image: nginx:1.27-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - backend
+      - mobile
+      - admin
+
+volumes:
+  mysql-data:
+  redis-data:
+  minio-data:

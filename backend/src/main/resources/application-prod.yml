@@ -1,0 +1,40 @@
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:mysql://mysql:3306/anfu_crm?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true}
+    username: ${DB_USERNAME:anfu}
+    password: ${DB_PASSWORD:change-me}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: true
+  data:
+    redis:
+      host: ${REDIS_HOST:redis}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      database: ${REDIS_DATABASE:0}
+
+crm:
+  auth:
+    jwt-secret: ${CRM_JWT_SECRET}
+    cookie-secure: true
+    cookie-same-site: Lax
+    token-store: redis
+  sms:
+    fixed-code: ${CRM_SMS_FIXED_CODE:}
+  security:
+    id-card-key: ${CRM_ID_CARD_KEY}
+  seed:
+    enabled: ${CRM_SEED_ENABLED:false}
+    admin-phone: ${CRM_SEED_ADMIN_PHONE:admin}
+    admin-password: ${CRM_SEED_ADMIN_PASSWORD}
+    sales-phone: ${CRM_SEED_SALES_PHONE:}
+    sales-password: ${CRM_SEED_SALES_PASSWORD:}
+
+server:
+  forward-headers-strategy: framework
+
+logging:
+  level:
+    com.anfu.crm: info

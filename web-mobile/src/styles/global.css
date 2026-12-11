@@ -1,0 +1,103 @@
+:root {
+  --brand: #eb5e17;
+  --brand-2: #f47c2e;
+  --brand-soft: #fff2ea;
+  --bg: #f1f5f9;
+  --card: #ffffff;
+  --ink: #0f172a;
+  --ink-2: #475569;
+  --ink-3: #94a3b8;
+  --line: #e2e8f0;
+  --ok: #16a34a;
+  --warn: #f59e0b;
+  --danger: #dc2626;
+  --shadow: 0 2px 12px rgba(15, 23, 42, 0.06);
+  --radius: 14px;
+
+  --van-primary-color: var(--brand);
+  --van-danger-color: var(--danger);
+  --van-text-color: var(--ink);
+  --van-border-color: var(--line);
+  --van-background: var(--bg);
+  --van-tabbar-item-active-color: var(--brand);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background: #e8edf3;
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB',
+    'Microsoft YaHei', sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+#app {
+  min-height: 100vh;
+}
+
+.app-shell {
+  max-width: 430px;
+  margin: 0 auto;
+  min-height: 100vh;
+  background: var(--bg);
+  position: relative;
+  box-shadow: 0 0 24px rgba(15, 23, 42, 0.08);
+}
+
+.page {
+  min-height: 100vh;
+  padding-bottom: 72px;
+}
+
+.section-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink);
+  margin: 0;
+}
+
+.muted {
+  color: var(--ink-3);
+  font-size: 12px;
+}
+
+.card {
+  background: var(--card);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.brand-text {
+  color: var(--brand);
+}
+
+button {
+  font-family: inherit;
+}
+
+/* 输入框统一 16px，避免 iOS 聚焦时自动放大页面 */
+input,
+textarea,
+select,
+.van-field__control,
+.van-search__field,
+.van-dialog__input {
+  font-size: 16px;
+}
+
+/* 避免双击缩放与点击延迟 */
+button,
+a,
+input,
+textarea,
+select,
+[role='button'] {
+  touch-action: manipulation;
+}

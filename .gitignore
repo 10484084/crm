@@ -1,0 +1,21 @@
+# 依赖与构建产物
+node_modules/
+dist/
+target/
+*.log
+
+# 本地环境与密钥
+.env
+.env.local
+*.local
+
+# IDE
+.idea/
+.vscode/
+.DS_Store
+
+# 运行时上传、测试截图与数据库备份
+uploads/
+.uploads/
+.screenshots/
+deploy/backups/
